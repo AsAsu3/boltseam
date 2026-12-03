@@ -171,7 +171,7 @@ const CONCEPT_FIXTURE_JSON = JSON.stringify({
   subClaims: [
     {
       id: "sc-01",
-      span: [0, 62],
+      span: [9, 83],
       text: "$50 into $4,890 is a 9,680% gain",
       domain: "arithmetic",
       statedValue: 9680,
@@ -189,7 +189,7 @@ const CONCEPT_FIXTURE_JSON = JSON.stringify({
     },
     {
       id: "sc-02",
-      span: [0, 82],
+      span: [28, 61],
       text: "48 hours trading BTC last weekend",
       domain: "date",
       statedValue: 48,
@@ -203,7 +203,7 @@ const CONCEPT_FIXTURE_JSON = JSON.stringify({
     },
     {
       id: "sc-03",
-      span: [83, 131],
+      span: [85, 124],
       text: "BTC was only $61,200 on Saturday Oct 10",
       domain: "price",
       statedValue: 61200,
@@ -217,12 +217,12 @@ const CONCEPT_FIXTURE_JSON = JSON.stringify({
     },
     {
       id: "sc-04",
-      span: [132, 186],
+      span: [129, 163],
       text: "in yen I was up about ¥9.4 million",
       domain: "fx",
       statedValue: 9400000,
       unit: "JPY",
-      entities: { fromCurrency: "USD", toCurrency: "JPY" },
+      entities: { amount: 4890, fromCurrency: "USD", toCurrency: "JPY" },
       dateExpr: "Saturday Oct 10",
       arithmeticOperands: null,
       unroutedReason: null,
@@ -231,7 +231,7 @@ const CONCEPT_FIXTURE_JSON = JSON.stringify({
     },
     {
       id: "sc-05",
-      span: [187, 236],
+      span: [165, 215],
       text: "The bot's repo hit 2,000 stars in its first 3 days",
       domain: "repo",
       statedValue: 2000,
@@ -245,7 +245,7 @@ const CONCEPT_FIXTURE_JSON = JSON.stringify({
     },
     {
       id: "sc-06",
-      span: [242, 296],
+      span: [226, 268],
       text: "it never even rained in Tokyo that weekend",
       domain: "weather",
       statedValue: 0,

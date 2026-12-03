@@ -62,7 +62,12 @@ export class FxOrgan implements Organ {
     const { cache, signal, anchorDate } = ctx;
 
     // ── 1. Extract entities ────────────────────────────────────────────────
-    const amount = extractNumber(sc.entities["amount"]) ?? sc.statedValue;
+    // The amount to convert must come from the extraction's entities.
+    // Falling back to sc.statedValue would convert the *target-currency*
+    // figure as if it were source currency (e.g. treating a ¥9.4M claim
+    // as $9.4M), fabricating an observed value — so a missing amount is
+    // honestly unverifiable (missing_operands below).
+    const amount = extractNumber(sc.entities["amount"]);
     const fromCurrency = extractString(sc.entities["fromCurrency"])?.toUpperCase();
     const toCurrency   = extractString(sc.entities["toCurrency"])?.toUpperCase();
 

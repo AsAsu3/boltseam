@@ -301,3 +301,27 @@ describe("FxOrgan — resolver additions (weekday prefix, weekend phrases)", () 
     expect(packet.reason).not.toBe("unknown_date");
   });
 });
+
+// ── Missing amount: never fabricate an observed value ─────────────────────
+
+describe("FxOrgan — missing amount entity", () => {
+  let organ: FxOrgan;
+
+  beforeEach(() => {
+    organ = new FxOrgan();
+    vi.restoreAllMocks();
+  });
+
+  it("returns unverifiable/missing_operands when entities.amount is absent", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    // statedValue is the JPY figure; it must NOT be reused as the USD amount.
+    const sc = fxSubClaim({
+      entities: { fromCurrency: "USD", toCurrency: "JPY" },
+    });
+    const packet = await organ.verify(sc, { cache, signal, anchorDate });
+    expect(packet.verdict).toBe("unverifiable");
+    expect(packet.reason).toBe("missing_operands");
+    expect(packet.observedValue).toBeNull();
+  });
+});

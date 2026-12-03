@@ -155,3 +155,35 @@ describe("CONCEPT.md golden fixture", () => {
     ]);
   });
 });
+
+describe("CONCEPT.md golden fixture — span integrity", () => {
+  it("every fixture span slices the post to its sub-claim's evidence", async () => {
+    const client = new DecompositionClient(new FixtureProvider());
+    const result = await client.decompose(CONCEPT_POST);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.message);
+
+    for (const sc of result.subClaims) {
+      const slice = CONCEPT_POST.slice(sc.span[0], sc.span[1]);
+      if (sc.id === "sc-01") {
+        // Arithmetic text paraphrases two fragments; the span must cover
+        // the full evidentiary extent from "$50" through "9,680% gain".
+        expect(slice).toContain("$50 into $4,890");
+        expect(slice).toContain("9,680% gain");
+      } else {
+        expect(slice, `${sc.id} span must exactly cover its text`).toBe(sc.text);
+      }
+    }
+  });
+
+  it("sc-04 carries the USD profit amount (4890) for the FX conversion", async () => {
+    const client = new DecompositionClient(new FixtureProvider());
+    const result = await client.decompose(CONCEPT_POST);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.message);
+
+    const sc04 = result.subClaims.find((sc) => sc.id === "sc-04");
+    expect(sc04).toBeDefined();
+    expect(sc04!.entities["amount"]).toBe(4890);
+  });
+});

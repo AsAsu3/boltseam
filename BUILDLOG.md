@@ -466,3 +466,34 @@ below was completed directly and verified the same way (tsc + full suite).
 **Verification:**
 - `npx tsc --noEmit` and `vite build`: exit 0 (clean).
 - `npx vitest run`: 503/503 tests across 25 files (491 + 12 new). All pass.
+
+## 2026-12-03 — Evidence-integrity fixes from the third live judge-path test
+
+The third live test reached the CONCEPT headline (**Mixed**) with real data
+(Market observed $82,912.70 for 2026-10-10 vs claimed $61,200), but exposed
+three evidence-integrity defects, all fixed directly (Kiro monthly limit):
+
+- **Fixture spans were hand-authored approximations** that started/ended
+  mid-word against the canonical post ("ined in Tokyo…"), so report
+  highlights looked broken. All six spans are now exact: sc-02..sc-06 slice
+  the post to exactly their sub-claim text, and sc-01 covers its full
+  evidentiary extent ("$50 into $4,890" through "9,680% gain"). A golden
+  span-integrity test now guards this.
+- **FX organ fabricated an observed value** when `entities.amount` was
+  missing: it fell back to `sc.statedValue`, converting the ¥9.4M claim as
+  if it were $9.4M (live display showed an absurd observed ¥1,487,550,000).
+  The fallback is removed — a missing amount is honestly
+  `unverifiable/missing_operands` — and the fixture decomposition now
+  carries the amount the claim actually converts (the $4,890 profit), so
+  sc-04 checks 4,890 USD × rate against ¥9.4M: contradicted, with the
+  `quantity_mismatch` note firing as CONCEPT.md specifies.
+- The sc-06 "1 date exists" reading in the browser report was a misread of
+  the long report page; the Sky ambiguous-place packet carries
+  claimed/observed 0 mm by construction (verified in source).
+
+**Verification:**
+- `npx tsc --noEmit` and `vite build`: exit 0 (clean).
+- `npx vitest run`: 506/506 tests across 25 files (503 + 3 new). All pass.
+- Fixture-anchor pipeline check: headline Mixed (3 supported, 2
+  contradicted, 1 unverifiable); sc-04 observed ¥728,463.30 with the
+  quantity_mismatch note.
