@@ -1,0 +1,6 @@
+{
+  "requestUrl": "https://archive-api.open-meteo.com/v1/archive?latitude=35.6895&longitude=139.6917&start_date=2024-10-01&end_date=2024-10-03&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,temperature_2m_mean&timezone=GMT",
+  "fetchedAt": "2024-10-15T08:00:04Z",
+  "source": "Open-Meteo Archive API",
+  "note": "Recorded fixture for a fully dry 3-day range (all precipitation_sum = 0.0 mm). Used for 'no rain' supported tests."
+}

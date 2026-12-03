@@ -649,7 +649,7 @@ describe("RepoOrgan — reference validation (Req 1)", () => {
         entities: {
           candidates: ["owner-a/demo-bot", "owner-b/demo-bot"],
           claimType: "stars",
-        },
+        } as unknown as Record<string, string | number | null>,
       }),
       { cache, signal, anchorDate },
     );
@@ -693,7 +693,7 @@ describe("RepoOrgan — rate-limit handling (Req 5.3)", () => {
     let callCount = 0;
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockImplementation(async (url: string) => {
+      vi.fn().mockImplementation(async (_url: string) => {
         callCount++;
         return {
           ok: false,

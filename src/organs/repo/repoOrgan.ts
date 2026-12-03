@@ -36,7 +36,6 @@
 import type { Organ, OrganContext, EvidencePacket, Tolerance } from "../contract/index.ts";
 import type { SubClaim } from "../../intake/types.ts";
 import {
-  sourceFetch,
   sha256Hex,
   compareWithTolerance,
   RateLimitedError,
@@ -183,7 +182,7 @@ export class RepoOrgan implements Organ {
 
   private _verifyExistence(
     sc: SubClaim,
-    repo: GitHubRepo,
+    _repo: GitHubRepo,
     prov: ReturnType<typeof buildProvenance>,
   ): EvidencePacket {
     // Existence is a boolean check; encode as 1 (exists) = supported

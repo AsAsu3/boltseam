@@ -1,0 +1,6 @@
+{
+  "requestUrl": "https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.MKTP.CD?date=2022&format=json&per_page=1",
+  "fetchedAt": "2024-10-10T12:00:00Z",
+  "source": "World Bank Indicators API",
+  "note": "Recorded fixture — USA GDP (current US$) for 2022. Value: 25,462,700,000,000. Used to test supported case (US$25.5T claim ~ 0.1% off) and contradicted case."
+}

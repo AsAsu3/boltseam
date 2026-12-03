@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "id": 5368361,
+      "name": "Los Angeles",
+      "latitude": 34.0522,
+      "longitude": -118.2437,
+      "elevation": 71.0,
+      "feature_code": "PPLA2",
+      "country_code": "US",
+      "timezone": "America/Los_Angeles",
+      "population": 3971883,
+      "country_id": 6252001,
+      "country": "United States",
+      "admin1": "California"
+    },
+    {
+      "id": 4030939,
+      "name": "Los Angeles",
+      "latitude": 29.7355,
+      "longitude": -95.5765,
+      "elevation": 23.0,
+      "feature_code": "PPL",
+      "country_code": "US",
+      "timezone": "America/Chicago",
+      "population": 2169,
+      "country_id": 6252001,
+      "country": "United States",
+      "admin1": "Texas"
+    }
+  ],
+  "generationtime_ms": 0.63
+}

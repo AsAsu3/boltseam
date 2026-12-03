@@ -35,6 +35,18 @@ export type ReasonCode =
   | "missing_repo_ref"
   | "ambiguous_repo_ref"
   | "no_language_data"
+  // Sky organ reason codes (Req 1.2, 1.3, 4.1, 5.1, 5.2)
+  | "place_not_found"
+  | "ambiguous_place"
+  | "hourly_not_available"
+  | "data_not_yet_available"
+  | "date_out_of_range"
+  // Statistics organ reason codes (Req 1.2, 1.3, 1.4, 2.2, 3.4)
+  | "missing_year"
+  | "missing_country"
+  | "ambiguous_country"
+  | "unknown_indicator"
+  | "no_value_for_year"
   | null;
 
 // ── Note codes ────────────────────────────────────────────────────────────

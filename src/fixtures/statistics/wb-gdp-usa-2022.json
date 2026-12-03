@@ -1,0 +1,28 @@
+[
+  {
+    "page": 1,
+    "pages": 1,
+    "per_page": 1,
+    "total": 1,
+    "sourceid": "2",
+    "lastupdated": "2024-10-25"
+  },
+  [
+    {
+      "indicator": {
+        "id": "NY.GDP.MKTP.CD",
+        "value": "GDP (current US$)"
+      },
+      "country": {
+        "id": "US",
+        "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2022",
+      "value": 25462700000000,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 0
+    }
+  ]
+]

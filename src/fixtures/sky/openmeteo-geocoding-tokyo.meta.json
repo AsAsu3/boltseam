@@ -1,0 +1,6 @@
+{
+  "requestUrl": "https://geocoding-api.open-meteo.com/v1/search?name=Tokyo&count=5&language=en&format=json",
+  "fetchedAt": "2024-10-15T08:00:00Z",
+  "source": "Open-Meteo Geocoding API",
+  "note": "Recorded fixture for 'Tokyo' geocoding. Single result: lat=35.6895, lon=139.6917. Used by the golden CONCEPT.md test."
+}

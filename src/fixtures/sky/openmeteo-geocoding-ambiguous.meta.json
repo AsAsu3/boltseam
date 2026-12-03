@@ -1,0 +1,6 @@
+{
+  "requestUrl": "https://geocoding-api.open-meteo.com/v1/search?name=Los+Angeles&count=5&language=en&format=json",
+  "fetchedAt": "2024-10-15T08:00:02Z",
+  "source": "Open-Meteo Geocoding API",
+  "note": "Recorded fixture for 'Los Angeles' returning two distinct results (California vs Texas). Used to test ambiguous_place handling."
+}

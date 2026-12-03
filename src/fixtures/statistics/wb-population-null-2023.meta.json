@@ -1,0 +1,6 @@
+{
+  "requestUrl": "https://api.worldbank.org/v2/country/SSD/indicator/SP.POP.TOTL?date=2023&format=json&per_page=1",
+  "fetchedAt": "2024-10-10T12:00:00Z",
+  "source": "World Bank Indicators API",
+  "note": "Recorded fixture — null value for population 2023. Used to test no_value_for_year path (Req 3.4)."
+}

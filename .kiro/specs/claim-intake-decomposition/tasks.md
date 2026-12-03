@@ -33,7 +33,7 @@ Spec: `claim-intake-decomposition` · Execute in Kiro from this task list after 
   - Emit the frozen Worklist in the contract shape the router spec consumes; no data-source calls anywhere in this package (assert by lint rule / import boundary).
   - _Requirements: 2.6, 5.1, 5.3_
 
-- [ ] 8. Tests
+- [x] 8. Tests
   - Unit tests for guards and credential scan.
   - Golden-fixture decomposition tests with recorded model responses, including the CONCEPT.md worked example (expected: 6 sub-claims — arithmetic, date, price, fx, repo, weather).
   - Property-based tests for ArithmeticExtractor retagging.

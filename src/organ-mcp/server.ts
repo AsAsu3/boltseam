@@ -1,19 +1,21 @@
 /**
  * organ-mcp — development-time MCP server.
  *
- * Exposes the implemented organs (market, fx, calendar, abacus, repo) as MCP
- * tools so that Kiro can call their verify() functions directly while building
- * and debugging. This is NOT part of the production runtime; it runs locally
- * via `npx tsx src/organ-mcp/server.ts`.
+ * Exposes the implemented organs (market, fx, calendar, abacus, repo, sky,
+ * statistics) as MCP tools so that Kiro can call their verify() functions
+ * directly while building and debugging. This is NOT part of the production
+ * runtime; it runs locally via `npx tsx src/organ-mcp/server.ts`.
  *
  * MCP protocol: JSON-RPC 2.0 over stdio (stdin/stdout).
  *
  * Tools exposed:
- *   market_verify   — MarketOrgan.verify()
- *   fx_verify       — FxOrgan.verify()
- *   calendar_verify — CalendarOrgan.verify()
- *   abacus_verify   — AbacusOrgan.verify()
- *   repo_verify     — RepoOrgan.verify()
+ *   market_verify     — MarketOrgan.verify()
+ *   fx_verify         — FxOrgan.verify()
+ *   calendar_verify   — CalendarOrgan.verify()
+ *   abacus_verify     — AbacusOrgan.verify()
+ *   repo_verify       — RepoOrgan.verify()
+ *   sky_verify        — SkyOrgan.verify()
+ *   statistics_verify — StatisticsOrgan.verify()
  *
  * Each tool accepts:
  *   subClaim   (object, required) — a SubClaim JSON object
@@ -30,6 +32,8 @@ import { FxOrgan } from "../organs/fx/index.ts";
 import { CalendarOrgan } from "../organs/calendar/index.ts";
 import { AbacusOrgan } from "../organs/abacus/index.ts";
 import { RepoOrgan } from "../organs/repo/index.ts";
+import { SkyOrgan } from "../organs/sky/index.ts";
+import { StatisticsOrgan } from "../organs/statistics/index.ts";
 import { SessionCache } from "../organs/contract/index.ts";
 import type { Organ, EvidencePacket } from "../organs/contract/index.ts";
 import type { SubClaim } from "../intake/types.ts";
@@ -42,6 +46,8 @@ const ORGANS: Record<string, Organ> = {
   calendar: new CalendarOrgan(),
   abacus: new AbacusOrgan(),
   repo: new RepoOrgan(),
+  sky: new SkyOrgan(),
+  statistics: new StatisticsOrgan(),
 };
 
 // ── Tool definitions ───────────────────────────────────────────────────────
@@ -146,6 +152,66 @@ const TOOLS = [
         anchorDate: {
           type: "string",
           description: "UTC ISO-8601 date string. Defaults to today.",
+        },
+      },
+      required: ["subClaim"],
+    },
+  },
+  {
+    name: "sky_verify",
+    description:
+      "Run the Sky Organ (Open-Meteo Archive + Geocoding) on a historical weather sub-claim. " +
+      "Verifies rain/no-rain claims and temperature claims against daily aggregates. " +
+      "Hour-precision claims return partially_supported/hourly_not_available by design. " +
+      "Future dates or pre-archive dates return unverifiable.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        subClaim: {
+          type: "object",
+          description:
+            "A SubClaim JSON object with domain='weather'. " +
+            "entities.city (or place/location) should name the place. " +
+            "dateExpr should be a date expression, ISO date, or range (YYYY-MM-DD/YYYY-MM-DD). " +
+            "entities.claimType can be 'rain' or 'temperature'. " +
+            "entities.noRain='true' asserts no rain; entities.noRain='false' asserts rain. " +
+            "statedValue is the precipitation (mm) or temperature (°C) claimed.",
+        },
+        anchorDate: {
+          type: "string",
+          description:
+            "UTC ISO-8601 date string (e.g. '2024-10-15T00:00:00Z'). " +
+            "Used as 'today' for relative date expressions like 'last weekend'. Defaults to today.",
+        },
+      },
+      required: ["subClaim"],
+    },
+  },
+  {
+    name: "statistics_verify",
+    description:
+      "Run the Statistics Organ (World Bank Indicators API) on a public-statistics sub-claim. " +
+      "Verifies claims about population, GDP, inflation, unemployment, life expectancy, and other " +
+      "World Bank indicators. Requires a country, an indicator name, and a year — missing any of " +
+      "these returns unverifiable with a named reason. Null API values return unverifiable/no_value_for_year. " +
+      "Tolerance: 1% relative (Req 3.1). Verdict always reflects the current published value; " +
+      "World Bank figures are periodically revised.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        subClaim: {
+          type: "object",
+          description:
+            "A SubClaim JSON object with domain='statistic'. " +
+            "entities.country should name the country (e.g. 'Japan', 'United States'). " +
+            "entities.indicator should name the indicator (e.g. 'population', 'gdp', 'inflation'). " +
+            "entities.year should be a 4-digit year (string or number). " +
+            "statedValue is the numeric value claimed in the post. " +
+            "unit is the claimed unit (e.g. 'persons', 'current US$', 'annual %').",
+        },
+        anchorDate: {
+          type: "string",
+          description: "UTC ISO-8601 date string. Defaults to today (not used by this organ).",
         },
       },
       required: ["subClaim"],

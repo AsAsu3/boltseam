@@ -1,0 +1,6 @@
+{
+  "requestUrl": "https://geocoding-api.open-meteo.com/v1/search?name=Xyznotaplaceqq&count=5&language=en&format=json",
+  "fetchedAt": "2024-10-15T08:00:01Z",
+  "source": "Open-Meteo Geocoding API",
+  "note": "Recorded fixture for a place name that returns no geocoding results (empty/absent results array)."
+}
