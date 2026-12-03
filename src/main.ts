@@ -16,12 +16,27 @@ import { freezeWorklist } from "./intake/worklistEmitter.ts";
 import type { StatusEvent } from "./router/index.ts";
 import { mountReportView, downloadStaticExport, injectReportStyles } from "./report/index.ts";
 import { runAudit } from "./auditOrchestrator.ts";
+import { injectAppStyles } from "./appStyles.ts";
 
-// ── Inject report styles at startup ────────────────────────────────────────
+// ── Inject styles at startup ───────────────────────────────────────────────
 injectReportStyles();
+injectAppStyles();
 
 const app = document.getElementById("app");
 if (!app) throw new Error("Root #app element not found");
+
+// ── Page header ────────────────────────────────────────────────────────────
+const header = document.createElement("header");
+header.className = "app-header";
+const h1 = document.createElement("h1");
+h1.textContent = "Boltseam";
+const tagline = document.createElement("p");
+tagline.textContent =
+  "Paste a claim post. Boltseam cuts it into checkable pieces, sends each " +
+  "piece to a specialist verifier backed by a public data source, and " +
+  "stitches the evidence into one audit report.";
+header.append(h1, tagline);
+app.appendChild(header);
 
 const client = new DecompositionClient(); // uses FixtureProvider by default
 

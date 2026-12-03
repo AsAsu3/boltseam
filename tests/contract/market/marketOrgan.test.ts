@@ -289,3 +289,37 @@ describe("MarketOrgan — cache behaviour", () => {
     expect(callCount).toBe(1);
   });
 });
+
+// ── Date resolution: weekday prefixes and weekend phrases ─────────────────
+
+describe("MarketOrgan — resolver additions (weekday prefix, weekend phrases)", () => {
+  let organ: MarketOrgan;
+
+  beforeEach(() => {
+    organ = new MarketOrgan();
+    vi.restoreAllMocks();
+  });
+
+  it("resolves 'Saturday Oct 10' like 'Oct 10 2024'", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const packet = await organ.verify(priceSubClaim({ dateExpr: "Saturday Oct 10" }), {
+      cache,
+      signal,
+      anchorDate,
+    });
+    expect(packet.reason).not.toBe("unknown_date");
+    expect(packet.verdict).toBe("supported");
+  });
+
+  it("resolves 'last weekend' instead of failing with unknown_date", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const packet = await organ.verify(priceSubClaim({ dateExpr: "last weekend" }), {
+      cache,
+      signal,
+      anchorDate,
+    });
+    expect(packet.reason).not.toBe("unknown_date");
+  });
+});

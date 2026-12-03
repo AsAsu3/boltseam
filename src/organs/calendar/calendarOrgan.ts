@@ -366,15 +366,19 @@ export class CalendarOrgan implements Organ {
       `Date exists: ${dateStr}`,
     ].join("\n");
 
+    // Encode existence as numeric boolean (1 = the resolved date exists)
+    // so the validator's value-based verdict constraint is satisfied,
+    // mirroring the weekday check's encoding.
+    const tolerance: Tolerance = { kind: "absolute", value: 0, unit: "date exists" };
     return {
       subClaimId: sc.id,
       organ: "calendar",
       verdict: "supported",
       reason: null,
-      claimedValue: sc.statedValue,
-      observedValue: null,
-      unit: sc.unit,
-      tolerance: null,
+      claimedValue: 1,
+      observedValue: 1,
+      unit: "date exists",
+      tolerance,
       notes: [],
       provenance: localProvenance(steps),
     };
@@ -423,12 +427,28 @@ function nowIso(): string {
 function resolveDate(dateExpr: string | null, anchorDate: string): string | null {
   if (dateExpr === null) return anchorDate.slice(0, 10);
 
-  const trimmed = dateExpr.trim();
+  let trimmed = dateExpr.trim();
 
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
 
   const isoMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})/);
   if (isoMatch) return isoMatch[1];
+
+  // Weekend phrases: "last weekend", "this weekend", "that weekend"
+  const weekendMatch = trimmed.match(/^(last|this|that)\s+weekend$/i);
+  if (weekendMatch) {
+    return resolveWeekendPhrase(weekendMatch[1].toLowerCase() as "last" | "this" | "that", anchorDate);
+  }
+
+  // Strip optional leading weekday prefix: "Saturday Oct 10" or "Sat Oct 10".
+  // The weekday word is part of the claim's assertion, not a locator
+  // constraint, so it never shifts or rejects the resolved date.
+  const weekdayPrefix = trimmed.match(
+    /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(.+)$/i
+  );
+  if (weekdayPrefix) {
+    trimmed = weekdayPrefix[2];
+  }
 
   // "Oct 10" or "Oct 10 2024"
   const monthDayYear = trimmed.match(
@@ -467,6 +487,51 @@ function resolveDate(dateExpr: string | null, anchorDate: string): string | null
   }
 
   return null;
+}
+
+/**
+ * Resolve weekend phrases relative to anchorDate.
+ * - "last weekend" / "that weekend": Saturday of the most recent weekend that has ended
+ * - "this weekend": Saturday of the anchor's own week
+ */
+function resolveWeekendPhrase(phrase: "last" | "this" | "that", anchorDate: string): string {
+  const anchor = new Date(anchorDate.slice(0, 10) + "T00:00:00Z");
+  const anchorDay = anchor.getUTCDay(); // 0=Sun, 6=Sat
+
+  if (phrase === "last" || phrase === "that") {
+    // Most recent weekend that has ended: if anchor is Sat or Sun, that weekend's Saturday
+    // Otherwise, the previous Saturday
+    if (anchorDay === 6) {
+      // Anchor is Saturday — that weekend's Saturday
+      return anchor.toISOString().slice(0, 10);
+    } else if (anchorDay === 0) {
+      // Anchor is Sunday — yesterday was Saturday
+      const result = new Date(anchor.getTime() - 86_400_000);
+      return result.toISOString().slice(0, 10);
+    } else {
+      // Weekday — go back to the previous Saturday
+      const daysBack = anchorDay + 1; // Mon=2 days, Tue=3, ..., Fri=6
+      const result = new Date(anchor.getTime() - daysBack * 86_400_000);
+      return result.toISOString().slice(0, 10);
+    }
+  } else {
+    // "this weekend": Saturday of the anchor's own week
+    // If anchor is Sat or Sun, return the most recent Saturday
+    // Otherwise, return the coming Saturday
+    if (anchorDay === 6) {
+      // Already Saturday
+      return anchor.toISOString().slice(0, 10);
+    } else if (anchorDay === 0) {
+      // Sunday — yesterday was Saturday
+      const result = new Date(anchor.getTime() - 86_400_000);
+      return result.toISOString().slice(0, 10);
+    } else {
+      // Weekday — coming Saturday
+      const daysAhead = 6 - anchorDay;
+      const result = new Date(anchor.getTime() + daysAhead * 86_400_000);
+      return result.toISOString().slice(0, 10);
+    }
+  }
 }
 
 function resolveRelativeWeekday(

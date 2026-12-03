@@ -266,3 +266,38 @@ describe("FxOrgan — quantity_mismatch note", () => {
     expect(packet.notes).toContain("quantity_mismatch");
   });
 });
+
+// ── Date resolution: weekday prefixes and weekend phrases ─────────────────
+
+describe("FxOrgan — resolver additions (weekday prefix, weekend phrases)", () => {
+  let organ: FxOrgan;
+
+  beforeEach(() => {
+    organ = new FxOrgan();
+    vi.restoreAllMocks();
+  });
+
+  it("resolves 'Saturday Oct 10' like the explicit ISO date", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const viaPrefix = await organ.verify(fxSubClaim({ dateExpr: "Saturday Oct 10" }), {
+      cache,
+      signal,
+      anchorDate,
+    });
+    expect(viaPrefix.reason).not.toBe("unknown_date");
+    const viaIso = await organ.verify(fxSubClaim(), { cache, signal, anchorDate });
+    expect(viaPrefix.verdict).toBe(viaIso.verdict);
+  });
+
+  it("resolves 'that weekend' instead of failing with unknown_date", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const packet = await organ.verify(fxSubClaim({ dateExpr: "that weekend" }), {
+      cache,
+      signal,
+      anchorDate,
+    });
+    expect(packet.reason).not.toBe("unknown_date");
+  });
+});

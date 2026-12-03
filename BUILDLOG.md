@@ -420,3 +420,49 @@ orchestration function to `src/auditOrchestrator.ts`.
 - `npx vitest run`: 491/491 tests across 25 files (485 pre-existing + 6 new
   integration tests). All tests pass.
 
+## 2026-12-03 — Date-resolver coverage for the worked example + app-shell styling
+
+Found by the second live judge-path test of the deployed app: the audit
+completed end-to-end, but the CONCEPT.md worked example yielded mostly
+`unverifiable` rows because the Calendar, Market and FX resolvers could not
+resolve the example's own date expressions ("last weekend",
+"Saturday Oct 10"). A Kiro session began this fix (Market and FX resolvers)
+and then hit the Kiro monthly usage limit mid-session; the remaining work
+below was completed directly and verified the same way (tsc + full suite).
+
+- **Resolver additions, applied consistently** in
+  `src/organs/calendar/calendarOrgan.ts` (resolveDate),
+  `src/organs/market/marketOrgan.ts` (resolveDate) and
+  `src/organs/fx/fxOrgan.ts` (resolveFxDate):
+  (a) an optional leading weekday name ("Saturday Oct 10", "Sat Oct 10") is
+  stripped and the month-day resolves exactly like "Oct 10" — the weekday
+  word is part of the claim's assertion, not a locator constraint, so it
+  never shifts or rejects the date;
+  (b) "last weekend" / "that weekend" resolve to the Saturday of the most
+  recent weekend ended on or before the anchor date, and "this weekend" to
+  the Saturday of the anchor's own week. Resolvers stay deterministic —
+  anchor only, no wall clock.
+- **Calendar packet fix:** `_verifyDateExists` returned `supported` with
+  `observedValue: null` and `tolerance: null`, which violates the packet
+  validator's value-based verdict constraint (a latent bug — no resolvable
+  date_exists claim had reached `supported` in the golden fixture before).
+  It now encodes existence as a numeric boolean (claimed 1, observed 1,
+  absolute tolerance 0, unit "date exists"), mirroring the weekday check.
+- **Tests:** 9 new resolver tests through the organs' public `verify()`
+  (Calendar 5, Market 2, FX 2) plus 3 new integration assertions: at anchor
+  2024-10-15 with fixture transports, sc-02 resolves "last weekend" to
+  2024-10-12 and is `supported`, sc-03 resolves "Saturday Oct 10" and is
+  `supported` (Kraken fixture close 61,350 vs claimed 61,200, within
+  tolerance), sc-04 is `contradicted` (61,200 USD × 148.97 = ≈¥9.12M vs
+  claimed ¥9.4M). The worked example now stitches to the headline
+  **Mixed** (3 supported, 2 contradicted, 1 unverifiable), matching the
+  shape CONCEPT.md specifies.
+- **App-shell styling** (`src/appStyles.ts`, injected from `main.ts` in the
+  same pattern as `reportStyles.ts`): page header with the product name and
+  a one-line description, styled intake form, correction UI, and pipeline
+  status in the report's palette, so the page reads as one product instead
+  of an unstyled form above a styled report.
+
+**Verification:**
+- `npx tsc --noEmit` and `vite build`: exit 0 (clean).
+- `npx vitest run`: 503/503 tests across 25 files (491 + 12 new). All pass.

@@ -330,3 +330,85 @@ describe("CalendarOrgan — relative date resolution", () => {
     expect(packet.verdict).toBe("supported");
   });
 });
+
+// ── Date resolution: weekday prefixes and weekend phrases ─────────────────
+
+describe("CalendarOrgan — resolver additions (weekday prefix, weekend phrases)", () => {
+  let organ: CalendarOrgan;
+
+  beforeEach(() => {
+    organ = new CalendarOrgan();
+    vi.restoreAllMocks();
+  });
+
+  it("resolves 'last weekend' to the previous Saturday (Tue anchor)", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const sc = dateSubClaim({
+      entities: { claimType: "date_exists" },
+      dateExpr: "last weekend",
+    });
+    const packet = await organ.verify(sc, { cache, signal, anchorDate });
+    expect(packet.verdict).toBe("supported");
+    expect(packet.provenance.rawExcerpt).toContain("2024-10-12");
+  });
+
+  it("resolves 'that weekend' the same way", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const sc = dateSubClaim({
+      entities: { claimType: "date_exists" },
+      dateExpr: "that weekend",
+    });
+    const packet = await organ.verify(sc, { cache, signal, anchorDate });
+    expect(packet.verdict).toBe("supported");
+    expect(packet.provenance.rawExcerpt).toContain("2024-10-12");
+  });
+
+  it("resolves 'last weekend' from a Sunday anchor to the day before", async () => {
+    const { cache, signal, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const sc = dateSubClaim({
+      entities: { claimType: "date_exists" },
+      dateExpr: "last weekend",
+    });
+    const packet = await organ.verify(sc, {
+      cache,
+      signal,
+      anchorDate: "2024-10-13T00:00:00Z", // Sunday
+    });
+    expect(packet.verdict).toBe("supported");
+    expect(packet.provenance.rawExcerpt).toContain("2024-10-12");
+  });
+
+  it("resolves 'last weekend' from a Saturday anchor to that same day", async () => {
+    const { cache, signal, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    const sc = dateSubClaim({
+      entities: { claimType: "date_exists" },
+      dateExpr: "last weekend",
+    });
+    const packet = await organ.verify(sc, {
+      cache,
+      signal,
+      anchorDate: "2024-10-12T00:00:00Z", // Saturday
+    });
+    expect(packet.verdict).toBe("supported");
+    expect(packet.provenance.rawExcerpt).toContain("2024-10-12");
+  });
+
+  it("strips a leading weekday prefix: 'Saturday Oct 10' resolves to 2024-10-10", async () => {
+    const { cache, signal, anchorDate, fetchStub } = makeCtx();
+    vi.stubGlobal("fetch", fetchStub);
+    // 2024-10-10 was a Thursday; the prefix word is part of the claim text,
+    // not a locator constraint, so resolution must still land on Oct 10 and
+    // the weekday_check compares the claim's weekday entity (Thursday).
+    const sc = dateSubClaim({
+      entities: { claimType: "weekday_check", weekday: "Thursday" },
+      dateExpr: "Saturday Oct 10",
+    });
+    const packet = await organ.verify(sc, { cache, signal, anchorDate });
+    expect(packet.reason).not.toBe("unknown_date");
+    expect(packet.verdict).toBe("supported");
+  });
+});

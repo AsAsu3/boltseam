@@ -269,6 +269,59 @@ describe("Audit orchestration — full pipeline", () => {
     expect(weatherRow!.packet!.organ).toBe("sky");
   });
 
+  it("date sub-claim (sc-02) resolves 'last weekend' and is supported", async () => {
+    vi.stubGlobal("fetch", makeFetchStub());
+    const worklist = await buildConceptWorklist();
+
+    const model = await runAudit(worklist, () => {
+      // No-op status callback
+    });
+
+    // Find sc-02 (date, dateExpr "last weekend" -> 2024-10-12 at the anchor)
+    const dateRow = model.rows.find((r) => r.subClaim.id === "sc-02");
+    expect(dateRow).toBeDefined();
+    expect(dateRow!.packet).not.toBeNull();
+    expect(dateRow!.packet!.reason).not.toBe("unknown_date");
+    expect(dateRow!.packet!.verdict).toBe("supported");
+    expect(dateRow!.packet!.organ).toBe("calendar");
+  });
+
+  it("price sub-claim (sc-03) resolves 'Saturday Oct 10' against the Kraken fixture", async () => {
+    vi.stubGlobal("fetch", makeFetchStub());
+    const worklist = await buildConceptWorklist();
+
+    const model = await runAudit(worklist, () => {
+      // No-op status callback
+    });
+
+    // Find sc-03 (price, dateExpr "Saturday Oct 10" -> 2024-10-10;
+    // fixture close 61350 vs claimed 61200 is within tolerance)
+    const priceRow = model.rows.find((r) => r.subClaim.id === "sc-03");
+    expect(priceRow).toBeDefined();
+    expect(priceRow!.packet).not.toBeNull();
+    expect(priceRow!.packet!.reason).not.toBe("unknown_date");
+    expect(priceRow!.packet!.verdict).toBe("supported");
+    expect(priceRow!.packet!.organ).toBe("market");
+  });
+
+  it("fx sub-claim (sc-04) resolves 'Saturday Oct 10' and is contradicted by the fixture rate", async () => {
+    vi.stubGlobal("fetch", makeFetchStub());
+    const worklist = await buildConceptWorklist();
+
+    const model = await runAudit(worklist, () => {
+      // No-op status callback
+    });
+
+    // Find sc-04 (fx, dateExpr "Saturday Oct 10" -> 2024-10-10;
+    // 61200 USD x 148.97 JPY = ~9.12M JPY vs claimed 9.4M JPY)
+    const fxRow = model.rows.find((r) => r.subClaim.id === "sc-04");
+    expect(fxRow).toBeDefined();
+    expect(fxRow!.packet).not.toBeNull();
+    expect(fxRow!.packet!.reason).not.toBe("unknown_date");
+    expect(fxRow!.packet!.verdict).toBe("contradicted");
+    expect(fxRow!.packet!.organ).toBe("fx");
+  });
+
   it("repo sub-claim (sc-05) is unverifiable due to missing repo entity", async () => {
     vi.stubGlobal("fetch", makeFetchStub());
     const worklist = await buildConceptWorklist();
