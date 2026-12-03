@@ -20,6 +20,88 @@ export const REPORT_CSS = `
   color: #1a1a1a;
 }
 
+/* Audit progress section */
+.audit-progress {
+  max-width: 56rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+.audit-progress h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: #333;
+}
+.sub-claim-status-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #555;
+}
+.sub-claim-status-list li {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #e8e8e8;
+}
+.sub-claim-status-list li:last-child {
+  border-bottom: none;
+}
+
+/* Download button */
+.download-export-button {
+  display: inline-block;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0 0 1rem;
+}
+.download-export-button:hover {
+  background: #1d4ed8;
+}
+.download-export-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Error section */
+.audit-error {
+  max-width: 56rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+}
+.audit-error h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: #991b1b;
+}
+.audit-error p {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  color: #7f1d1d;
+}
+.audit-error pre {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem;
+  background: #fff;
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #7f1d1d;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* Headline */
 .report-headline {
   background: #fff;

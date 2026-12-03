@@ -373,3 +373,50 @@ JSON export) where they are labelled as such by the organ's rawExcerpt text.
   stitcher/report tests). No existing tests changed behaviour.
 - All 8 tasks in `evidence-stitcher-report/tasks.md` ticked `[x]`.
 
+## Audit wiring session — (Kiro CLI, non-interactive)
+
+Wired the full end-to-end pipeline in `src/main.ts` and extracted the
+orchestration function to `src/auditOrchestrator.ts`.
+
+**Work done:**
+
+- **`src/auditOrchestrator.ts`** — `runAudit(worklist, onStatus)` creates a
+  `Router` with all seven organs registered (Market, FX, Calendar, Repo, Sky,
+  Statistics, Abacus), dispatches the worklist, and stitches the resulting
+  packets into a `ReportModel`. Extracted from `main.ts` so integration tests
+  can import it without triggering the browser-DOM bootstrap.
+
+- **`src/main.ts`** — Browser entry point: creates the `IntakeForm`, wires it to
+  `CorrectionUI`, and on worklist freeze calls `runAudit` with a live
+  `onStatus` callback that feeds a status ticker in the UI. On completion,
+  mounts `ReportView` into the page and injects report styles. The "Export"
+  button calls `downloadStaticExport()`. The page never stores claim text
+  beyond the current session.
+
+- **Integration test suite** (`tests/integration/auditOrchestration.test.ts`,
+  6 tests): full-pipeline tests from frozen Worklist through Router to
+  ReportModel, using the CONCEPT.md worked example with fetch stubbed to
+  recorded fixtures. Tests cover: (a) 6-row completion with status events,
+  (b) unregistered domain yields `unverifiable/no_organ`, (c) all-unregistered
+  domains produce `Mostly unverifiable` headline, (d) sc-01 arithmetic
+  `supported` via Abacus, (e) sc-05 repo `unverifiable` (no owner/repo
+  entity), (f) sc-06 weather `contradicted` by Tokyo Oct 13 rainfall.
+
+- **anchorDate fix:** `runAudit` passes `anchorDate: worklist.createdAt` to
+  `router.dispatch`. Relative date expressions in a claim are anchored at the
+  moment the worklist was frozen (when the user submitted the post for audit),
+  not at the moment the audit runs. Without this, the Sky Organ resolved "that
+  weekend" against today and requested the wrong archive range, returning
+  `unverifiable` instead of `contradicted` for sc-06. With the fix, the organ
+  correctly resolves to 2024-10-12/13, fetches the recorded fixture, and finds
+  3.2 mm of rain on Oct 13 — contradicting the "never rained" claim.
+
+- Integration test correction: the sc-06 weather test previously expected
+  `packet.organ === "weather"` (incorrect); corrected to `"sky"` (the Sky
+  Organ's canonical `organ` identifier).
+
+**Verification:**
+- `npx tsc --noEmit` and `vite build`: exit 0 (clean).
+- `npx vitest run`: 491/491 tests across 25 files (485 pre-existing + 6 new
+  integration tests). All tests pass.
+
